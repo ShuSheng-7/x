@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.guat.smartshop.mapper.ProductMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="productWithCategoryResultMap" type="com.guat.smartshop.entity.Product">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="photoUrl" column="photo_url"/>
+        <result property="price" column="price"/>
+        <result property="descp" column="descp"/>
+        <result property="releaseDate" column="release_date"/>
+        <result property="catId" column="cat_id"/>
+        <result property="categoryName" column="category_name"/>
+    </resultMap>
+
+    <!--
+        动态条件组合查询
+        使用 <where> 和 <if> 标签实现：
+        - 按分类查询
+        - 按商品名称模糊搜索
+        - 按价格区间查询
+    -->
+    <select id="searchByConditions" resultMap="productWithCategoryResultMap">
+        SELECT
+            p.id,
+            p.name,
+            p.photo_url,
+            p.price,
+            p.descp,
+            p.release_date,
+            p.cat_id,
+            c.name AS category_name
+        FROM product p
+        LEFT JOIN category c ON p.cat_id = c.id
+        <where>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="catId != null">
+                AND p.cat_id = #{catId}
+            </if>
+            <if test="minPrice != null">
+                AND p.price &gt;= #{minPrice}
+            </if>
+            <if test="maxPrice != null">
+                AND p.price &lt;= #{maxPrice}
+            </if>
+        </where>
+        ORDER BY p.id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统首页</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f8fafc; padding: 24px 28px; color: #1e293b; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 340px; gap: 24px; }
+        .dashboard-left { display: flex; flex-direction: column; gap: 20px; }
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .stat-card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #f1f5f9; transition: 0.25s; }
+        .stat-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); transform: translateY(-2px); }
+        .stat-card .stat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .stat-card .stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .stat-icon.purple { background: rgba(139,92,246,0.1); color: #8b5cf6; }
+        .stat-icon.green { background: rgba(34,197,94,0.1); color: #22c55e; }
+        .stat-icon.blue { background: rgba(59,130,246,0.1); color: #3b82f6; }
+        .stat-icon.orange { background: rgba(249,115,22,0.1); color: #f97316; }
+        .stat-card .stat-title { font-size: 12px; color: #94a3b8; font-weight: 500; }
+        .stat-card .stat-value { font-size: 26px; font-weight: 800; color: #0f172a; margin: 6px 0; letter-spacing: -0.5px; }
+        .stat-card .stat-change { font-size: 12px; color: #22c55e; font-weight: 600; }
+        .section-card { background: #fff; border-radius: 16px; padding: 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #f1f5f9; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .section-title { font-size: 15px; font-weight: 700; color: #1e293b; }
+        .section-more { font-size: 12px; color: #64748b; text-decoration: none; display: flex; align-items: center; gap: 3px; }
+        .section-more:hover { color: #8b5cf6; }
+        .table-custom th { background: #f8fafc; font-weight: 700; font-size: 11px; color: #94a3b8; border-bottom: 2px solid #f1f5f9; padding: 12px 14px; text-transform: uppercase; letter-spacing: 0.8px; }
+        .table-custom td { padding: 12px 14px; vertical-align: middle; font-size: 13px; border-color: #f8fafc; color: #475569; }
+        .badge-sm { padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+        .badge-completed { background: rgba(34,197,94,0.06); color: #22c55e; }
+        .badge-pending { background: rgba(245,158,11,0.06); color: #f59e0b; }
+        .badge-cancelled { background: rgba(239,68,68,0.06); color: #ef4444; }
+        .badge-shipped { background: rgba(59,130,246,0.06); color: #3b82f6; }
+        .dashboard-right { display: flex; flex-direction: column; gap: 20px; }
+        .welcome-card { background: linear-gradient(135deg, #ede9fe, #fce7f3); border-radius: 16px; padding: 24px; position: relative; overflow: hidden; border: 1px solid rgba(139,92,246,0.08); }
+        .welcome-card .wc-title { font-size: 13px; color: #8b5cf6; font-weight: 600; margin-bottom: 6px; }
+        .welcome-card .wc-name { font-size: 22px; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+        .welcome-card .wc-sub { font-size: 12px; color: #64748b; }
+        .welcome-card .wc-emoji { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 56px; opacity: 0.7; }
+        .status-card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #f1f5f9; }
+        .status-card .sc-title { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 14px; }
+        .status-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f8fafc; }
+        .status-item:last-child { border-bottom: none; }
+        .status-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .status-icon.red { background: rgba(239,68,68,0.08); color: #ef4444; }
+        .status-icon.blue { background: rgba(59,130,246,0.08); color: #3b82f6; }
+        .status-icon.green { background: rgba(34,197,94,0.08); color: #22c55e; }
+        .status-icon.gray { background: rgba(100,116,139,0.08); color: #64748b; }
+        .status-text { flex: 1; font-size: 13px; color: #475569; font-weight: 500; }
+        .status-badge { font-size: 11px; color: #22c55e; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+        .status-badge .dot { width: 6px; height: 6px; background: #22c55e; border-radius: 50%; }
+        .quick-card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #f1f5f9; }
+        .quick-card .qc-title { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 14px; }
+        .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .quick-item { text-align: center; text-decoration: none; }
+        .quick-item .qi-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 0 auto 6px; }
+        .qi-icon.purple { background: rgba(139,92,246,0.08); color: #8b5cf6; }
+        .qi-icon.green { background: rgba(34,197,94,0.08); color: #22c55e; }
+        .qi-icon.blue { background: rgba(59,130,246,0.08); color: #3b82f6; }
+        .qi-icon.orange { background: rgba(249,115,22,0.08); color: #f97316; }
+        .quick-item .qi-text { font-size: 11px; color: #64748b; font-weight: 500; }
+        .quick-item:hover .qi-text { color: #1e293b; }
+        .amount-card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid #f1f5f9; }
+        .amount-card .ac-label { font-size: 12px; color: #94a3b8; font-weight: 500; margin-bottom: 8px; }
+        .amount-card .ac-value { font-size: 24px; font-weight: 800; color: #ef4444; letter-spacing: -0.5px; }
+    </style>
+</head>
+<body>
+<div class="dashboard-grid">
+    <div class="dashboard-left">
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-header"><div class="stat-icon purple"><i class="bi bi-box-seam"></i></div><div class="stat-title">商品总数</div></div>
+                <div class="stat-value" th:text="${stats.productCount}">0</div>
+                <div class="stat-change"><i class="bi bi-arrow-up-short"></i>实时统计</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header"><div class="stat-icon green"><i class="bi bi-grid"></i></div><div class="stat-title">分类总数</div></div>
+                <div class="stat-value" th:text="${stats.categoryCount}">0</div>
+                <div class="stat-change"><i class="bi bi-arrow-up-short"></i>实时统计</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header"><div class="stat-icon blue"><i class="bi bi-bag-check"></i></div><div class="stat-title">订单总数</div></div>
+                <div class="stat-value" th:text="${stats.orderCount}">0</div>
+                <div class="stat-change"><i class="bi bi-arrow-up-short"></i>实时统计</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header"><div class="stat-icon orange"><i class="bi bi-currency-yen"></i></div><div class="stat-title">商品均价</div></div>
+                <div class="stat-value" th:text="'¥' + ${#numbers.formatDecimal(stats.avgPrice, 1, 0)}">¥0</div>
+                <div class="stat-change"><i class="bi bi-arrow-up-short"></i>实时统计</div>
+            </div>
+        </div>
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title"><i class="bi bi-bag-check me-2"></i>最近订单</div>
+                <a href="/order/list" target="_top" class="section-more">查看全部 <i class="bi bi-chevron-right" style="font-size:10px"></i></a>
+            </div>
+            <table class="table table-hover mb-0 table-custom" th:if="${recentOrders != null && !recentOrders.isEmpty()}">
+                <thead><tr><th>订单号</th><th>商品</th><th>分类</th><th>金额</th><th>状态</th></tr></thead>
+                <tbody>
+                    <tr th:each="o:${recentOrders}">
+                        <td style="font-weight:700;color:#8b5cf6;font-size:12px" th:text="${o.orderNo}"></td>
+                        <td th:text="${o.productName}" style="font-weight:600"></td>
+                        <td th:text="${o.category}"></td>
+                        <td style="font-weight:800;color:#ef4444" th:text="'¥' + ${#numbers.formatDecimal(o.totalPrice,1,2)}"></td>
+                        <td><span th:if="${o.status == '已完成'}" class="badge-sm badge-completed">已完成</span><span th:if="${o.status == '待发货'}" class="badge-sm badge-pending">待发货</span><span th:if="${o.status == '已发货'}" class="badge-sm badge-shipped">已发货</span><span th:if="${o.status == '已取消'}" class="badge-sm badge-cancelled">已取消</span></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div th:unless="${recentOrders != null && !recentOrders.isEmpty()}" style="text-align:center;padding:30px;color:#94a3b8;font-size:14px">暂无订单</div>
+        </div>
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title"><i class="bi bi-clock-history me-2"></i>最近操作日志</div>
+                <a href="/log/list" target="_top" class="section-more">查看全部 <i class="bi bi-chevron-right" style="font-size:10px"></i></a>
+            </div>
+            <table class="table table-hover mb-0 table-custom" th:if="${recentLogs != null && !recentLogs.isEmpty()}">
+                <thead><tr><th>用户</th><th>操作</th><th>模块</th><th>详情</th><th>时间</th></tr></thead>
+                <tbody>
+                    <tr th:each="l:${recentLogs}">
+                        <td style="font-weight:600" th:text="${l.username}"></td>
+                        <td><span style="color:#8b5cf6;font-weight:600" th:text="${l.operation}"></span></td>
+                        <td th:text="${l.module}"></td>
+                        <td th:text="${l.detail}" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></td>
+                        <td style="color:#94a3b8;font-size:12px" th:text="${#temporals.format(l.createTime, 'MM-dd HH:mm')}"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div th:unless="${recentLogs != null && !recentLogs.isEmpty()}" style="text-align:center;padding:30px;color:#94a3b8;font-size:14px">暂无日志</div>
+        </div>
+    </div>
+    <div class="dashboard-right">
+        <div class="welcome-card">
+            <div class="wc-title">欢迎回来 👋</div>
+            <div class="wc-name">管理员</div>
+            <div class="wc-sub">今天又是高效的一天！</div>
+            <div class="wc-emoji">🛍️</div>
+        </div>
+        <div class="status-card">
+            <div class="sc-title">系统状态</div>
+            <div class="status-item"><div class="status-icon red"><i class="bi bi-hdd-stack"></i></div><div class="status-text">Redis 缓存</div><div class="status-badge"><div class="dot"></div>运行正常</div></div>
+            <div class="status-item"><div class="status-icon blue"><i class="bi bi-database"></i></div><div class="status-text">MySQL 数据库</div><div class="status-badge"><div class="dot"></div>运行正常</div></div>
+            <div class="status-item"><div class="status-icon green"><i class="bi bi-gear"></i></div><div class="status-text">Spring Boot</div><div class="status-badge"><div class="dot"></div>运行中</div></div>
+            <div class="status-item"><div class="status-icon gray"><i class="bi bi-server"></i></div><div class="status-text">服务器状态</div><div class="status-badge"><div class="dot"></div>运行正常</div></div>
+        </div>
+        <div class="quick-card">
+            <div class="qc-title">快捷操作</div>
+            <div class="quick-grid">
+                <a href="/product/add" target="_top" class="quick-item"><div class="qi-icon purple"><i class="bi bi-plus-lg"></i></div><div class="qi-text">新增商品</div></a>
+                <a href="/category/add" target="_top" class="quick-item"><div class="qi-icon green"><i class="bi bi-grid"></i></div><div class="qi-text">新增分类</div></a>
+                <a href="/order/add" target="_top" class="quick-item"><div class="qi-icon blue"><i class="bi bi-bag-check"></i></div><div class="qi-text">新增订单</div></a>
+                <a href="/user/list" target="_top" class="quick-item"><div class="qi-icon orange"><i class="bi bi-people"></i></div><div class="qi-text">用户管理</div></a>
+            </div>
+        </div>
+        <div class="amount-card">
+            <div class="ac-label">已完成订单总额</div>
+            <div class="ac-value" th:text="'¥' + ${#numbers.formatDecimal(stats.totalAmount, 1, 2)}">¥0.00</div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
